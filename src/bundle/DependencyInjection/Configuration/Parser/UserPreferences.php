@@ -10,6 +10,7 @@ namespace Ibexa\Bundle\User\DependencyInjection\Configuration\Parser;
 
 use Ibexa\Bundle\Core\DependencyInjection\Configuration\AbstractParser;
 use Ibexa\Bundle\Core\DependencyInjection\Configuration\SiteAccessAware\ContextualizerInterface;
+use Locale;
 use Symfony\Component\Config\Definition\Builder\NodeBuilder;
 
 /**
@@ -56,6 +57,11 @@ class UserPreferences extends AbstractParser
                     ->arrayNode('additional_translations')
                         ->info('Additional translations to display on the preferred language list.')
                         ->example(['en_US', 'en_GB'])
+                        // Locale names and the request locale use the underscored form ("en_US"), not "en-US".
+                        ->beforeNormalization()
+                            ->ifArray()
+                            ->then(static fn (array $locales): array => array_map([Locale::class, 'canonicalize'], $locales))
+                        ->end()
                         ->prototype('scalar')->end()
                     ->end()
                     ->arrayNode('full_datetime_format')
@@ -120,6 +126,11 @@ class UserPreferences extends AbstractParser
 
         $settings = $scopeSettings['user_preferences'];
         foreach ($settings as $key => $value) {
+            // Lists arrive empty when not configured in this scope. They must not replace the inherited values.
+            if ($value === []) {
+                continue;
+            }
+
             $contextualizer->setContextualParameter(
                 "user_preferences.$key",
                 $currentScope,
