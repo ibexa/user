@@ -30,7 +30,6 @@ final class UserInvitationControllerTest extends IbexaKernelTestCase
 
     protected function setUp(): void
     {
-        self::bootKernel();
         self::setAdministratorUser();
     }
 
