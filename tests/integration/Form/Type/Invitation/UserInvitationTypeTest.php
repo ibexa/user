@@ -33,48 +33,49 @@ final class UserInvitationTypeTest extends IbexaKernelTestCase
         self::setAdministratorUser();
     }
 
+    public function testSubmitWithoutLimitation(): void
+    {
+        $form = $this->submitForm(['limitation_type' => '0']);
+
+        self::assertNull($this->getValidData($form)->getRoleLimitation());
+    }
+
     /**
-     * @dataProvider provideForSubmit
+     * @dataProvider provideForSubmitWithLimitation
      *
      * @param array<string, mixed> $overrides
+     * @param class-string<RoleLimitation> $expectedClass
+     * @param array<int|string> $expectedValues
      */
-    public function testSubmit(
+    public function testSubmitWithLimitation(
         array $overrides,
-        ?RoleLimitation $expectedLimitation
+        string $expectedClass,
+        array $expectedValues
     ): void {
         $form = $this->submitForm($overrides);
 
         $limitation = $this->getValidData($form)->getRoleLimitation();
 
-        // assertSame on values: assertEquals on the objects would accept '1' for 1
-        self::assertSame(
-            $expectedLimitation === null ? null : get_class($expectedLimitation),
-            $limitation === null ? null : get_class($limitation)
-        );
-        self::assertSame(
-            $expectedLimitation === null ? null : $expectedLimitation->limitationValues,
-            $limitation === null ? null : $limitation->limitationValues
-        );
+        self::assertInstanceOf($expectedClass, $limitation);
+        // assertSame, not assertEquals: '1' for 1 must fail
+        self::assertSame($expectedValues, $limitation->limitationValues);
     }
 
     /**
-     * @return iterable<string, array{array<string, mixed>, RoleLimitation|null}>
+     * @return iterable<string, array{array<string, mixed>, class-string<RoleLimitation>, array<int|string>}>
      */
-    public static function provideForSubmit(): iterable
+    public static function provideForSubmitWithLimitation(): iterable
     {
-        yield 'no limitation' => [
-            ['limitation_type' => '0'],
-            null,
-        ];
-
         yield 'section limitation' => [
             ['limitation_type' => '1', 'sections' => [(string)self::STANDARD_SECTION_ID]],
-            new SectionLimitation(['limitationValues' => [self::STANDARD_SECTION_ID]]),
+            SectionLimitation::class,
+            [self::STANDARD_SECTION_ID],
         ];
 
         yield 'subtree limitation' => [
             ['limitation_type' => '2', 'location_path' => self::SUBTREE_PATH],
-            new SubtreeLimitation(['limitationValues' => [self::SUBTREE_PATH]]),
+            SubtreeLimitation::class,
+            [self::SUBTREE_PATH],
         ];
     }
 
