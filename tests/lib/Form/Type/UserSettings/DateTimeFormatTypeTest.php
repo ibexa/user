@@ -36,6 +36,14 @@ final class DateTimeFormatTypeTest extends TestCase
         self::assertCount(1, $form->get($emptyField)->getErrors());
     }
 
+    public function testValidFormatIsAccepted(): void
+    {
+        $form = $this->createForm();
+        $form->submit(['date_format' => 'dd/MM/yyyy', 'time_format' => 'HH:mm']);
+
+        self::assertTrue($form->isValid());
+    }
+
     public function testNoBlankOptionIsOffered(): void
     {
         $view = $this->createForm()->createView();
