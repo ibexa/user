@@ -57,7 +57,8 @@ final class UserInvitationControllerTest extends IbexaKernelTestCase
 
         $request = Request::create('/user/invite', 'POST');
         $request->setSession(new Session(new MockArraySessionStorage()));
-        self::getServiceByClassName(RequestStack::class)->push($request);
+        $requestStack = self::getServiceByClassName(RequestStack::class);
+        $requestStack->push($request);
         $request->request->set('user_invitation', [
             'email' => self::INVITEE_EMAIL,
             'siteaccess' => self::SITEACCESS,
@@ -75,7 +76,11 @@ final class UserInvitationControllerTest extends IbexaKernelTestCase
             self::getServiceByClassName(FormFactoryInterface::class),
             $actionResultHandler
         );
-        $controller->inviteUser($request);
+        try {
+            $controller->inviteUser($request);
+        } finally {
+            $requestStack->pop();
+        }
 
         $invitation = self::getInvitationService()->getInvitationByEmail(self::INVITEE_EMAIL);
         self::assertSame(self::SITEACCESS, $invitation->getSiteAccessIdentifier());
