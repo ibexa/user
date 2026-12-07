@@ -23,8 +23,6 @@ use Ibexa\Contracts\DoctrineMigrations\Migrations\SqlPlatform;
  */
 final class RemoveInvalidDateTimeFormatPreferencesMigration extends AbstractSqlMigration implements IbexaMigrationInterface
 {
-    private const PREFERENCE_TABLES = ['ibexa_user_preference', 'ezpreferences'];
-
     public function getDescription(): string
     {
         return 'Removes date and time format user preferences saved without a date or time format';
@@ -49,16 +47,7 @@ final class RemoveInvalidDateTimeFormatPreferencesMigration extends AbstractSqlM
     {
         $this->abortIfUnsupportedPlatform(SqlPlatform::MYSQL, SqlPlatform::MARIADB, SqlPlatform::POSTGRESQL, SqlPlatform::SQLITE);
 
-        foreach (self::PREFERENCE_TABLES as $table) {
-            if (!$schema->hasTable($table)) {
-                continue;
-            }
-
-            // DateTimeFormatSerializer writes json_encode() output: "date_format" first, "time_format" last, no whitespace.
-            $this->addSql(
-                sprintf('DELETE FROM %s WHERE name IN (?, ?) AND (value LIKE ? OR value LIKE ?)', $table),
-                ['full_datetime_format', 'short_datetime_format', '{"date_format":null,%', '%,"time_format":null}']
-            );
-        }
+        // DateTimeFormatSerializer writes json_encode() output: "date_format" first, "time_format" last, no whitespace.
+        $this->addSqlFile(__DIR__ . '/sql/remove-invalid-datetime-format-preferences-ezpreferences.sql');
     }
 }
