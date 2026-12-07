@@ -14,6 +14,8 @@ use Doctrine\Migrations\Version\Version;
 use Ibexa\Bundle\User\Migration\RemoveInvalidDateTimeFormatPreferencesMigration;
 use Ibexa\Contracts\DoctrineMigrations\Migrations\IbexaOnlyMigrationsRepository;
 use Ibexa\Tests\Integration\User\IbexaKernelTestCase;
+use Ibexa\User\UserSetting\Setting\DateTimeFormatSerializer;
+use Ibexa\User\UserSetting\Setting\Value\DateTimeFormat;
 
 /**
  * @covers \Ibexa\Bundle\User\Migration\RemoveInvalidDateTimeFormatPreferencesMigration
@@ -25,11 +27,11 @@ final class RemoveInvalidDateTimeFormatPreferencesMigrationTest extends IbexaKer
 
     public function testRemovesOnlyPreferencesWithoutDateOrTimeFormat(): void
     {
-        $this->insertPreference('full_datetime_format', '{"date_format":null,"time_format":null}');
-        $this->insertPreference('short_datetime_format', '{"date_format":"dd\/MM\/yyyy","time_format":"HH:mm"}');
-        $this->insertPreference('timezone', '{"date_format":null,"time_format":null}');
-        $this->insertPreference('short_datetime_format', '{"date_format":null,"time_format":"HH:mm"}', self::USER_ID + 1);
-        $this->insertPreference('full_datetime_format', '{"date_format":"LLLL dd, yyyy","time_format":null}', self::USER_ID + 1);
+        $this->insertPreference('full_datetime_format', $this->serialize(null, null));
+        $this->insertPreference('short_datetime_format', $this->serialize('dd/MM/yyyy', 'HH:mm'));
+        $this->insertPreference('timezone', $this->serialize(null, null));
+        $this->insertPreference('short_datetime_format', $this->serialize(null, 'HH:mm'), self::USER_ID + 1);
+        $this->insertPreference('full_datetime_format', $this->serialize('LLLL dd, yyyy', null), self::USER_ID + 1);
 
         $this->migrate();
 
@@ -56,6 +58,20 @@ final class RemoveInvalidDateTimeFormatPreferencesMigrationTest extends IbexaKer
         foreach ($migration->getSql() as $query) {
             $connection->executeStatement($query->getStatement(), $query->getParameters(), $query->getTypes());
         }
+    }
+
+    /**
+     * Stores the value the way the Locale user settings form does, so the test fails if the serializer output and the
+     * migration patterns drift apart.
+     */
+    private function serialize(
+        ?string $dateFormat,
+        ?string $timeFormat
+    ): string {
+        $value = (new DateTimeFormatSerializer())->serialize(new DateTimeFormat($dateFormat, $timeFormat));
+        self::assertNotNull($value);
+
+        return $value;
     }
 
     private function insertPreference(
