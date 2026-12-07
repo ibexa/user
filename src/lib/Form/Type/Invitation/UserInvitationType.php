@@ -81,12 +81,10 @@ final class UserInvitationType extends AbstractType
         $resolver->setDefaults([
             'data_class' => UserInvitationData::class,
             // build the data from submitted values instead of a blank `new UserInvitationData()`
-            'empty_data' => static function (FormInterface $form): UserInvitationData {
-                return new UserInvitationData(
-                    $form->get('email')->getData(),
-                    $form->get('siteaccess')->getData()
-                );
-            },
+            'empty_data' => static fn (FormInterface $form): UserInvitationData => new UserInvitationData(
+                $form->get('email')->getData(),
+                $form->get('siteaccess')->getData()
+            ),
             'translation_domain' => 'forms',
         ]);
     }

@@ -41,9 +41,9 @@ final class UserInvitationControllerTest extends IbexaKernelTestCase
         $invitationSender
             ->expects(self::once())
             ->method('sendInvitation')
-            ->with(self::callback(static function (Invitation $invitation): bool {
-                return $invitation->getEmail() === self::INVITEE_EMAIL;
-            }));
+            ->with(self::callback(
+                static fn (Invitation $invitation): bool => $invitation->getEmail() === self::INVITEE_EMAIL
+            ));
 
         $actionResultHandler = $this->createMock(ActionResultHandler::class);
         $actionResultHandler
