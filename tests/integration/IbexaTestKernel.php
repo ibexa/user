@@ -24,6 +24,8 @@ use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 final class IbexaTestKernel extends BaseIbexaTestKernel
 {
@@ -55,6 +57,8 @@ final class IbexaTestKernel extends BaseIbexaTestKernel
         yield InvitationService::class;
         yield FormFactoryInterface::class;
         yield DoctrineGateway::class;
+        yield CsrfTokenManagerInterface::class;
+        yield RequestStack::class;
     }
 
     #[\Override]
