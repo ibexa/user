@@ -55,7 +55,7 @@ final class DateTimeFormatTypeTest extends TestCase
     /**
      * @return iterable<string, array{array{date_format: string, time_format: string}, string}>
      */
-    public function provideEmptyFormat(): iterable
+    public static function provideEmptyFormat(): iterable
     {
         yield 'date' => [['date_format' => '', 'time_format' => 'HH:mm'], 'date_format'];
         yield 'time' => [['date_format' => 'dd/MM/yyyy', 'time_format' => ''], 'time_format'];
