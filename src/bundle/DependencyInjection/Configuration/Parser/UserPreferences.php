@@ -58,9 +58,16 @@ class UserPreferences extends AbstractParser
                         ->info('Additional translations to display on the preferred language list.')
                         ->example(['en_US', 'en_GB'])
                         // Locale names and the request locale use the underscored form ("en_US"), not "en-US".
+                        // Empty entries are dropped, since canonicalize() turns them into the server's default locale.
                         ->beforeNormalization()
                             ->ifArray()
-                            ->then(static fn (array $locales): array => array_map([Locale::class, 'canonicalize'], $locales))
+                            ->then(static fn (array $locales): array => array_map(
+                                [Locale::class, 'canonicalize'],
+                                array_values(array_filter(
+                                    $locales,
+                                    static fn ($locale): bool => $locale !== null && $locale !== ''
+                                ))
+                            ))
                         ->end()
                         ->prototype('scalar')->end()
                     ->end()
