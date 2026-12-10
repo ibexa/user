@@ -14,6 +14,7 @@ use Ibexa\Contracts\Core\Persistence\User\Handler as UserHandlerInterface;
 use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
 use Ibexa\Contracts\Core\Repository\Values\ValueObject;
 use Ibexa\Core\Base\Exceptions\NotFoundException;
+use Ibexa\Core\Limitation\LimitationValueValidator;
 use Ibexa\Core\Repository\Values\Content\Content;
 use Ibexa\Core\Repository\Values\Content\VersionInfo;
 use Ibexa\Core\Repository\Values\User\Role;
@@ -30,7 +31,7 @@ class UserPermissionsLimitationTypeTest extends Base
     public function testAcceptValue(UserPermissionsLimitation $limitation): void
     {
         $this->expectNotToPerformAssertions();
-        (new UserPermissionsLimitationType($this->getPersistenceMock()))->acceptValue($limitation);
+        $this->createLimitationType()->acceptValue($limitation);
     }
 
     public function providerForTestAcceptValue(): array
@@ -75,7 +76,7 @@ class UserPermissionsLimitationTypeTest extends Base
     public function testAcceptValueException(UserPermissionsLimitation $limitation): void
     {
         $this->expectException(InvalidArgumentType::class);
-        (new UserPermissionsLimitationType($this->getPersistenceMock()))->acceptValue($limitation);
+        $this->createLimitationType()->acceptValue($limitation);
     }
 
     public function providerForTestAcceptValueException(): array
@@ -133,7 +134,7 @@ class UserPermissionsLimitationTypeTest extends Base
                 ->willReturn($contentHandlerMock);
         }
 
-        $validationErrors = (new UserPermissionsLimitationType($this->getPersistenceMock()))->validate($limitation);
+        $validationErrors = $this->createLimitationType()->validate($limitation);
 
         self::assertEmpty($validationErrors);
     }
@@ -176,7 +177,7 @@ class UserPermissionsLimitationTypeTest extends Base
                 ->willReturn($contentHandlerMock);
         }
 
-        $validationErrors = (new UserPermissionsLimitationType($this->getPersistenceMock()))->validate($limitation);
+        $validationErrors = $this->createLimitationType()->validate($limitation);
         self::assertCount($errorCount, $validationErrors);
     }
 
@@ -223,7 +224,7 @@ class UserPermissionsLimitationTypeTest extends Base
         ValueObject $object,
         ?bool $expected
     ): void {
-        $value = (new UserPermissionsLimitationType($this->getPersistenceMock()))->evaluate(
+        $value = $this->createLimitationType()->evaluate(
             $limitation,
             $this->getUserMock(),
             $object,
@@ -308,5 +309,10 @@ class UserPermissionsLimitationTypeTest extends Base
                 'expected' => null,
             ],
         ];
+    }
+
+    private function createLimitationType(): UserPermissionsLimitationType
+    {
+        return new UserPermissionsLimitationType($this->getPersistenceMock(), new LimitationValueValidator());
     }
 }
