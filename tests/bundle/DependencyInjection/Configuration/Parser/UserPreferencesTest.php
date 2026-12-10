@@ -83,7 +83,7 @@ final class UserPreferencesTest extends AbstractParserTestCase
             'system' => [
                 self::SITEACCESS => [
                     'user_preferences' => [
-                        'additional_translations' => ['de_DE', 'en-US'],
+                        'additional_translations' => ['de_DE', 'en-US', '', null],
                     ],
                 ],
             ],
@@ -99,7 +99,7 @@ final class UserPreferencesTest extends AbstractParserTestCase
     /**
      * @return iterable<string, array{string, array<string>}>
      */
-    public function provideList(): iterable
+    public static function provideList(): iterable
     {
         yield 'additional_translations' => ['additional_translations', ['de_DE']];
         yield 'allowed_short_date_formats' => ['allowed_short_date_formats', ['label' => 'yy/MM/dd']];
