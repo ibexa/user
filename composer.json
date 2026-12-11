@@ -26,6 +26,7 @@
     },
     "require": {
         "php": "^7.4 || ^8.0",
+        "ext-mbstring": "*",
         "ibexa/core": "~4.6.0@dev",
         "ibexa/content-forms": "~4.6.0@dev",
         "ibexa/doctrine-migrations": "~4.6.x-dev",
