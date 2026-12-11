@@ -59,12 +59,12 @@ final class DefaultThumbnailStrategy implements ThumbnailStrategy
             /** @var Field $field */
             foreach ($fields as $field) {
                 if ($field->getFieldDefinitionIdentifier() === $identifier) {
-                    $initials .= substr((string)$field->getValue(), 0, 1);
+                    $initials .= mb_substr((string)$field->getValue(), 0, 1);
                 }
             }
         }
 
-        return strtoupper($initials);
+        return mb_strtoupper($initials);
     }
 
     private function isUser(ContentType $contentType): bool
