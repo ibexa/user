@@ -9,8 +9,10 @@ declare(strict_types=1);
 namespace Ibexa\Tests\User\Strategy;
 
 use Ibexa\Contracts\Core\Repository\Values\Content\Field;
-use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
 use Ibexa\Core\FieldType\TextLine\Value as TextLineValue;
+use Ibexa\Core\Repository\Values\ContentType\ContentType;
+use Ibexa\Core\Repository\Values\ContentType\FieldDefinition;
+use Ibexa\Core\Repository\Values\ContentType\FieldDefinitionCollection;
 use Ibexa\User\Strategy\DefaultThumbnailStrategy;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Generator\UrlGenerator;
@@ -95,10 +97,21 @@ final class DefaultThumbnailStrategyTest extends TestCase
 
     private function createContentType(bool $isUser): ContentType
     {
-        $contentType = $this->createStub(ContentType::class);
-        $contentType->method('hasFieldDefinitionOfType')->willReturn($isUser);
+        $fieldDefinitions = [
+            new FieldDefinition(['identifier' => 'first_name', 'fieldTypeIdentifier' => 'ezstring']),
+            new FieldDefinition(['identifier' => 'last_name', 'fieldTypeIdentifier' => 'ezstring']),
+        ];
 
-        return $contentType;
+        if ($isUser) {
+            $fieldDefinitions[] = new FieldDefinition([
+                'identifier' => 'user_account',
+                'fieldTypeIdentifier' => 'ezuser',
+            ]);
+        }
+
+        return new ContentType([
+            'fieldDefinitions' => new FieldDefinitionCollection($fieldDefinitions),
+        ]);
     }
 
     private function createField(
