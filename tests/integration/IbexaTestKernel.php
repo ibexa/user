@@ -14,6 +14,7 @@ use Ibexa\Bundle\ContentForms\IbexaContentFormsBundle;
 use Ibexa\Bundle\DoctrineMigrations\IbexaDoctrineMigrationsBundle;
 use Ibexa\Bundle\Notifications\IbexaNotificationsBundle;
 use Ibexa\Bundle\Test\Core\IbexaTestCoreBundle;
+use Ibexa\Bundle\User\Controller\DefaultProfileImageController;
 use Ibexa\Bundle\User\IbexaUserBundle;
 use Ibexa\ContentForms\Form\ActionDispatcher\UserDispatcher;
 use Ibexa\Contracts\Test\Core\IbexaTestKernel as BaseIbexaTestKernel;
@@ -55,6 +56,7 @@ final class IbexaTestKernel extends BaseIbexaTestKernel
         yield from parent::getExposedServicesByClass();
 
         yield InvitationService::class;
+        yield DefaultProfileImageController::class;
         yield FormFactoryInterface::class;
         yield DoctrineGateway::class;
         yield CsrfTokenManagerInterface::class;
